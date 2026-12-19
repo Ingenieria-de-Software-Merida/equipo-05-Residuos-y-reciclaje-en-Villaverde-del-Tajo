@@ -1,12 +1,14 @@
 # HU-16 Registrar depósito en el punto limpio
 
-Como operario del punto limpio quiero registrar lo que deja cada vecino para controlar que no pase de su cupo anual.
+Como gestor del punto limpio, quiero registrar cada depósito comprobando el cupo, para controlar lo que entra y respetar los límites anuales.
 
 ## Criterios de aceptación
 
-- CA1: si el vecino está empadronado y no pasa del cupo, se guarda el depósito y se le dice cuánto le queda.
-- CA2: si con ese depósito pasa del cupo, no se guarda y se le dice cuánto le quedaba.
-- CA3: si no está empadronado, no se guarda.
+- CA1: un vecino lleva 300 kg de escombros este año y el cupo es de 500 kg. Deposita 150 kg: se registra y le quedan 50 kg.
+- CA2: un vecino lleva 450 kg de escombros e intenta depositar 100 kg: se rechaza el depósito, no se guarda nada y se le dice que le quedan 50 kg.
+- CA3: un vecino tiene 4 electrodomésticos depositados y el cupo es de 5. Deposita uno más: se registra y le quedan 0.
+
+Si el vecino no está empadronado no se registra nada (RN-10).
 
 ## Cupos (por persona y año natural)
 
