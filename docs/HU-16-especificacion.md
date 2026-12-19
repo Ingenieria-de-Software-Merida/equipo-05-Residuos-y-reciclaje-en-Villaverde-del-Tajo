@@ -30,6 +30,8 @@ POST /depositos con { dni, tipo, cantidad, idOperacion }
 
 Sigue la secuencia del CU-16 del SDD: ServicioPuntoLimpio.registrarDeposito comprueba los datos con PoliticaCupoAnual.evaluar, mira el padrón (PadronEnMemoria.consultarEmpadronamiento) y luego RepositorioDepositos.registrarSiDentroDeCupo comprueba el cupo y guarda en el mismo paso (ADR-02), así no se cuelan dos depósitos a la vez.
 
+Hay dos cosas que no coinciden del todo con el SDD. No he creado la interfaz PoliticaCupo, solo la clase PoliticaCupoAnual, porque de momento solo hay una forma de calcular el cupo. Y el padrón se comprueba en el servicio antes de llamar al repositorio, así si el vecino no está empadronado no se toca nada.
+
 ## Pruebas
 
 test/unit/HU-16-registrar-deposito.test.js y test/http/HU-16-registrar-deposito.test.js. Hay pruebas de los tres criterios, particiones, valores límite (499/500/501 kg, 5/6 unidades...), entradas inválidas y un doble del padrón.
