@@ -111,6 +111,16 @@ Como <rol>, quiero <acción> para <beneficio>.
 - **CA1.** <criterio con sus valores>
 - **CA2.** <criterio con sus valores>
 
+### HU-16 · Registrar depósitos comprobando el cupo
+
+Como gestor del punto limpio, quiero registrar cada depósito comprobando el cupo, para controlar lo que entra y respetar los límites anuales.
+
+- **CA1.** Un vecino lleva 300 kg de escombros este año y el cupo es de 500 kg. Deposita 150 kg: se registra y le quedan 50 kg.
+- **CA2.** Un vecino lleva 450 kg de escombros e intenta depositar 100 kg: se rechaza el depósito, no se guarda nada y se le dice que le quedan 50 kg.
+- **CA3.** Un vecino tiene 4 electrodomésticos depositados y el cupo es de 5. Deposita uno más: se registra y le quedan 0.
+
+Si el vecino no está empadronado no se registra nada (RN-10). La especificación completa está en `docs/HU-16-especificacion.md`.
+
 ## 2. Endpoints
 
 <Para cada operación: una petición de éxito y otra de rechazo, con sus respuestas. Este apartado hace de manual de usuario.>
@@ -147,6 +157,40 @@ Respuesta: `<código 4xx>`
 { "reason": "<texto del criterio del SRS>" }
 ```
 
+### `POST /depositos` · HU-16
+
+Petición aceptada (CA1, con los datos precargados el vecino 12345678Z ya lleva 300 kg de escombros):
+
+```http
+POST /depositos
+Content-Type: application/json
+
+{ "dni": "12345678Z", "tipo": "escombros", "cantidad": 150, "idOperacion": "op-0100" }
+```
+
+Respuesta: `201`
+
+```json
+{ "id": 4, "dni": "12345678Z", "tipo": "escombros", "cantidad": 150, "unidad": "kg", "fecha": "2026-12-19T10:00:00.000Z", "idOperacion": "op-0100", "restante": 50 }
+```
+
+Petición rechazada (CA2, el vecino 11111111H ya lleva 450 kg de escombros):
+
+```http
+POST /depositos
+Content-Type: application/json
+
+{ "dni": "11111111H", "tipo": "escombros", "cantidad": 100, "idOperacion": "op-0101" }
+```
+
+Respuesta: `409`
+
+```json
+{ "reason": "Se supera el cupo anual de escombros: le quedan 50 kg" }
+```
+
+Otros rechazos: `403` si el DNI no está en el padrón (RN-10), `400` si el DNI, el tipo o la cantidad no son válidos, y `409` si el `idOperacion` ya estaba registrado.
+
 ## 3. Construir y probar
 
 Requisitos: Node.js 22, que trae npm (<https://nodejs.org/en/download>), y Git.
@@ -174,6 +218,16 @@ Estructura del código:
 |---|---|---|
 | `<nombre de la prueba>` | Unitaria | HU-xx CAn |
 | `<nombre de la prueba>` | HTTP | HU-xx CAn |
+| `HU-16 CA1 · con 300 kg de escombros, deposita 150 kg y le quedan 50 kg` | Unitaria | HU-16 CA1 |
+| `HU-16 CA1 · responde 201 con el depósito y le quedan 50 kg` | HTTP | HU-16 CA1 |
+| `HU-16 CA2 · con 450 kg de escombros, rechaza depositar 100 kg más` | Unitaria | HU-16 CA2 |
+| `HU-16 CA2 · el repositorio no guarda nada si se supera el cupo (fake)` | Unitaria | HU-16 CA2 |
+| `HU-16 CA2 · responde 409 si se supera el cupo de escombros` | HTTP | HU-16 CA2 |
+| `HU-16 CA3 · con 4 electrodomésticos y un cupo de 5, registra uno más y le quedan 0` | Unitaria | HU-16 CA3 |
+| `HU-16 CA3 · responde 201 con el quinto electrodoméstico y le quedan 0` | HTTP | HU-16 CA3 |
+| `HU-16 CA3 · responde 409 al sexto electrodoméstico` | HTTP | HU-16 CA3 |
+| `HU-16 RN-10 · rechaza a una persona no empadronada` | Unitaria | HU-16 RN-10 |
+| `HU-16 RN-10 · responde 403 si la persona no está empadronada` | HTTP | HU-16 RN-10 |
 
 ## 5. Evidencias de CI
 
@@ -188,3 +242,5 @@ Estructura del código:
 | Colección | Qué contiene | Historia que lo usa |
 |---|---|---|
 | `<colección>` | <por ejemplo, 3 salas y 2 reservas activas del grupo G1> | HU-xx |
+| `padron` | 3 DNI empadronados: 12345678Z, 11111111H y 22222222J. Con un DNI que no esté aquí sale el 403 (RN-10) | HU-16 |
+| `depositos` | 3 depósitos de este año: 12345678Z lleva 300 kg de escombros (sirve para la petición aceptada, CA1), 11111111H lleva 450 kg de escombros (petición rechazada, CA2) y 4 electrodomésticos (CA3). 22222222J no tiene ninguno | HU-16 |
