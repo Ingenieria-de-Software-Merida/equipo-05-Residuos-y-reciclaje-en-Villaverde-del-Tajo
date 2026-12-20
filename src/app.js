@@ -1,5 +1,7 @@
 const express = require('express');
 const { BusinessRuleError } = require('./domain/BusinessRuleError');
+const { IncidentDeadlineService } = require('./services/IncidentDeadlineService');
+const { createIncidentDeadlineRoutes } = require('./http/incidentDeadlineRoutes');
 // Tutorial HU-12: estas tres líneas se borran antes de la v1.0.0.
 const { GeneralBookingPolicy } = require('./services/GeneralBookingPolicy');
 const { RoomBookingService } = require('./services/RoomBookingService');
@@ -33,6 +35,13 @@ function createApp(dependencies = {}) {
   });
   app.use('/room-bookings', createRoomBookingRoutes(roomBookingService));
 
+  // HU-14 · Vigilar plazo de avisos graves (CU-14).
+  const incidentDeadlineService = new IncidentDeadlineService({
+    incidents: dependencies.incidents,
+    notifications: dependencies.notifications,
+    clock: dependencies.clock,
+  });
+  app.use('/incidents/deadline-check', createIncidentDeadlineRoutes(incidentDeadlineService));
   // HU-16
   if (dependencies.depositos) {
     const servicioPuntoLimpio = new ServicioPuntoLimpio({
