@@ -11,5 +11,11 @@
     { "id": 1, "type": "desbordado", "severe": true, "status": "RECEIVED", "receivedAt": "2026-12-17T10:00:00" },
     { "id": 2, "type": "roto", "severe": true, "status": "RESOLVED", "receivedAt": "2026-12-17T08:00:00" },
     { "id": 3, "type": "sucio", "severe": false, "status": "RECEIVED", "receivedAt": "2026-12-17T09:00:00" }
+  ],
+  "padron": ["12345678Z", "11111111H", "22222222J"],
+  "depositos": [
+    { "id": 1, "dni": "12345678Z", "tipo": "escombros", "cantidad": 300, "fecha": "2026-03-10T10:00:00.000Z", "idOperacion": "op-0001" },
+    { "id": 2, "dni": "11111111H", "tipo": "escombros", "cantidad": 450, "fecha": "2026-05-04T11:00:00.000Z", "idOperacion": "op-0002" },
+    { "id": 3, "dni": "11111111H", "tipo": "electrodomesticos", "cantidad": 4, "fecha": "2026-06-20T09:30:00.000Z", "idOperacion": "op-0003" }
   ]
 }
