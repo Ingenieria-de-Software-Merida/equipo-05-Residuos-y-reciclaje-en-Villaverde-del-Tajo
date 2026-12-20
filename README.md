@@ -121,6 +121,16 @@ Como gestor del punto limpio, quiero registrar cada depósito comprobando el cup
 
 Si el vecino no está empadronado no se registra nada (RN-10). La especificación completa está en `docs/HU-16-especificacion.md`.
 
+### HU-14 · Alertar si un aviso grave lleva 24 horas sin resolver
+
+Como técnico municipal, quiero que el sistema me alerte si un aviso grave lleva 24 horas sin resolver, para cumplir el plazo.
+
+- **CA1.** Dado un aviso grave recibido a las 10:00, cuando son las 10:00 del día siguiente y no está resuelto, el sistema alerta al técnico y a la jefatura de servicio.
+- **CA2.** Dado un aviso grave resuelto a las 20:00 del mismo día, cuando pasan 24 horas, no se genera ninguna alerta.
+- **CA3.** Dado un aviso no grave sin resolver tras 24 horas, no se genera alerta de plazo.
+
+El plazo vence a las 24 horas exactas de recibir el aviso (a las 23 h 59 min todavía no). Cada aviso se alerta una sola vez, aunque el reloj se ejecute varias veces. La especificación completa está en `docs/HU-14-especificacion.md`.
+
 ## 2. Endpoints
 
 <Para cada operación: una petición de éxito y otra de rechazo, con sus respuestas. Este apartado hace de manual de usuario.>
@@ -191,6 +201,46 @@ Respuesta: `409`
 
 Otros rechazos: `403` si el DNI no está en el padrón (RN-10), `400` si el DNI, el tipo o la cantidad no son válidos, y `409` si el `idOperacion` ya estaba registrado.
 
+### `POST /incidents/deadline-check` · HU-14
+
+Lo dispara el Reloj del sistema cada 10 minutos (también se puede llamar a mano). No lleva cuerpo.
+
+Petición aceptada (CA1), con el aviso 1 de los datos precargados:
+
+```http
+POST /incidents/deadline-check
+```
+
+Respuesta: `200`
+
+```json
+{ "alerted": 1 }
+```
+
+Petición sin avisos vencidos (CA2 y CA3: el grave resuelto y el no grave no alertan, y el aviso 1 ya se alertó):
+
+```http
+POST /incidents/deadline-check
+```
+
+Respuesta: `200`
+
+```json
+{ "alerted": 0 }
+```
+
+Esta operación no rechaza peticiones por un criterio del SRS: la decide el reloj, no una persona, y cuando no hay nada que alertar responde con `alerted: 0`. Un método que no existe, como `GET`, se rechaza así:
+
+```http
+GET /incidents/deadline-check
+```
+
+Respuesta: `404`
+
+```json
+{ "reason": "No existe GET /incidents/deadline-check" }
+```
+
 ## 3. Construir y probar
 
 Requisitos: Node.js 22, que trae npm (<https://nodejs.org/en/download>), y Git.
@@ -228,6 +278,17 @@ Estructura del código:
 | `HU-16 CA3 · responde 409 al sexto electrodoméstico` | HTTP | HU-16 CA3 |
 | `HU-16 RN-10 · rechaza a una persona no empadronada` | Unitaria | HU-16 RN-10 |
 | `HU-16 RN-10 · responde 403 si la persona no está empadronada` | HTTP | HU-16 RN-10 |
+| `HU-14 CA1 · alerta al técnico y a la jefatura de un grave sin resolver a las 24 h` | Unitaria | HU-14 CA1 |
+| `HU-14 CA2 · no alerta de un grave que se resolvió a las 20:00 del mismo día` | Unitaria | HU-14 CA2 |
+| `HU-14 CA3 · no alerta de un aviso no grave sin resolver tras 24 h` | Unitaria | HU-14 CA3 |
+| `HU-14 RN-08 · con 24 h exactas desde la recepción: 1 alerta(s)` | Unitaria | HU-14 CA1 (valor límite) |
+| `HU-14 RN-08 · con 23 h 59 min desde la recepción: 0 alerta(s)` | Unitaria | HU-14 CA1 (valor límite) |
+| `HU-14 · el reloj se ejecuta dos veces y el aviso se alerta una sola vez` | Unitaria | HU-14 CA1 |
+| `HU-14 CA1 · 200 con una alerta si un grave lleva 24 h sin resolver` | HTTP | HU-14 CA1 |
+| `HU-14 CA2 · 200 sin alertas si el grave está resuelto` | HTTP | HU-14 CA2 |
+| `HU-14 CA3 · 200 sin alertas si el aviso no es grave` | HTTP | HU-14 CA3 |
+| `HU-14 RN-08 · 200 sin alertas a las 23 h 59 min de recibido` | HTTP | HU-14 CA1 (valor límite) |
+| `HU-14 · GET no existe: 404 con su motivo` | HTTP | HU-14 (método no permitido) |
 
 ## 5. Evidencias de CI
 - 
@@ -249,3 +310,4 @@ Versión entregada: https://github.com/Ingenieria-de-Software-Merida/equipo-05-R
 | `<colección>` | <por ejemplo, 3 salas y 2 reservas activas del grupo G1> | HU-xx |
 | `padron` | 3 DNI empadronados: 12345678Z, 11111111H y 22222222J. Con un DNI que no esté aquí sale el 403 (RN-10) | HU-16 |
 | `depositos` | 3 depósitos de este año: 12345678Z lleva 300 kg de escombros (sirve para la petición aceptada, CA1), 11111111H lleva 450 kg de escombros (petición rechazada, CA2) y 4 electrodomésticos (CA3). 22222222J no tiene ninguno | HU-16 |
+| `incidents` | 3 avisos recibidos el 17/12/2026: el 1, grave («desbordado») sin resolver y con el plazo ya vencido; el 2, grave («roto») ya resuelto; el 3, no grave («sucio»). Con `npm start`, la primera petición `POST /incidents/deadline-check` responde `{ "alerted": 1 }` (solo el aviso 1) y las siguientes `{ "alerted": 0 }`. | HU-14 |
