@@ -230,10 +230,15 @@ Estructura del código:
 | `HU-16 RN-10 · responde 403 si la persona no está empadronada` | HTTP | HU-16 RN-10 |
 
 ## 5. Evidencias de CI
+- 
+Ejecución correcta: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/actions/runs/50642593453 (main después de fusionar la HU-16)
+- 
+Ejecución roja que impidió fusionar: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/actions/runs/50470566004 · https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/pull/34 (el primer commit de la HU-16 solo traía las pruebas)
+- 
+Corrección en verde: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/actions/runs/50470645068 (el commit con el código)
+- 
+Versión entregada: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/tree/v1.0.0
 
-- Ejecución correcta: <enlace a la ejecución de Actions>
-- Ejecución roja que impidió fusionar: <enlace a la ejecución> · <enlace a la pull request>
-- Corrección en verde: <enlace a la ejecución>
 
 ## 6. Datos precargados
 
