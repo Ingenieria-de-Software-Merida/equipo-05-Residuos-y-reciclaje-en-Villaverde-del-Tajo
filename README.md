@@ -131,6 +131,16 @@ Como técnico municipal, quiero que el sistema me alerte si un aviso grave lleva
 
 El plazo vence a las 24 horas exactas de recibir el aviso (a las 23 h 59 min todavía no). Cada aviso se alerta una sola vez, aunque el reloj se ejecute varias veces. La especificación completa está en `docs/HU-14-especificacion.md`.
 
+### HU-06 · Los contenedores al 80 % o más entran en la ruta de mañana
+
+Como técnico municipal, quiero que los contenedores con un 80 % o más entren en la ruta de mañana, para evitar que se desborden.
+
+- **CA1.** Un contenedor de envases con un nivel del 80 %: al preparar la ruta de mañana figura en la ruta del camión de envases.
+- **CA2.** Un contenedor con un nivel del 79 %: al preparar la ruta de mañana no se añade por nivel.
+- **CA3.** Un contenedor sin sensor: al preparar la ruta de mañana se incluye en su frecuencia fija semanal.
+
+El 80 % exacto entra y el 79 % no (RN-05). Un camión solo recoge contenedores de su tipo (RN-01). La especificación completa está en `docs/HU-06-especificacion.md`.
+
 ## 2. Endpoints
 
 <Para cada operación: una petición de éxito y otra de rechazo, con sus respuestas. Este apartado hace de manual de usuario.>
@@ -240,6 +250,35 @@ Respuesta: `404`
 ```json
 { "reason": "No existe GET /incidents/deadline-check" }
 ```
+### `POST /routes/tomorrow-proposal` · HU-06
+
+Propone la ruta de mañana. No lleva cuerpo.
+
+Petición aceptada (CA1, con los datos precargados el contenedor 1 de envases está al 80 %):
+
+```http
+POST /routes/tomorrow-proposal
+```
+
+Respuesta: `200`
+
+```json
+{ "date": "2026-12-22", "routes": [ { "type": "envases", "truckId": 1, "containers": [ { "id": 1, "level": 80, "reason": "NIVEL" } ] }, { "type": "resto", "truckId": 3, "containers": [ { "id": 3, "level": null, "reason": "FRECUENCIA_SEMANAL" } ] } ] }
+```
+
+El contenedor 2 (papel, 79 %) no aparece (CA2). El contenedor 3 (resto, sin sensor) aparece con `"reason": "FRECUENCIA_SEMANAL"` (CA3), porque en los datos precargados se recoge a diario. El valor de `date` es siempre el día siguiente al de la petición.
+
+Esta operación no rechaza peticiones por un criterio del SRS: si ningún contenedor entra, responde `200` con `"routes": []`. Un método que no existe, como `GET`, se rechaza así:
+
+```http
+GET /routes/tomorrow-proposal
+```
+
+Respuesta: `404`
+
+```json
+{ "reason": "No existe GET /routes/tomorrow-proposal" }
+```
 
 ## 3. Construir y probar
 
@@ -289,6 +328,19 @@ Estructura del código:
 | `HU-14 CA3 · 200 sin alertas si el aviso no es grave` | HTTP | HU-14 CA3 |
 | `HU-14 RN-08 · 200 sin alertas a las 23 h 59 min de recibido` | HTTP | HU-14 CA1 (valor límite) |
 | `HU-14 · GET no existe: 404 con su motivo` | HTTP | HU-14 (método no permitido) |
+| `HU-06 CA1 · un contenedor de envases al 80 % figura en la ruta del camión de envases` | Unitaria | HU-06 CA1 |
+| `HU-06 CA1 · 200 con el contenedor al 80 % en la ruta del camión de envases` | HTTP | HU-06 CA1 |
+| `HU-06 CA2 · un contenedor al 79 % no se añade por nivel` | Unitaria | HU-06 CA2 |
+| `HU-06 CA2 · 200 sin rutas si el contenedor está al 79 %` | HTTP | HU-06 CA2 |
+| `HU-06 CA3 · un contenedor sin sensor se incluye en su día de frecuencia fija` | Unitaria | HU-06 CA3 |
+| `HU-06 CA3 · un contenedor sin sensor no se incluye otro día de la semana` | Unitaria | HU-06 CA3 |
+| `HU-06 CA3 · 200 con el contenedor sin sensor por su frecuencia fija semanal` | HTTP | HU-06 CA3 |
+| `HU-06 RN-05 · con un nivel del 80 %: 1 contenedor(es) en la ruta` | Unitaria | HU-06 CA1 (valor límite) |
+| `HU-06 RN-05 · con un nivel del 79 %: 0 contenedor(es) en la ruta` | Unitaria | HU-06 CA2 (valor límite) |
+| `HU-06 RN-01 · cada contenedor va al camión de su tipo` | Unitaria | HU-06 CA1 |
+| `HU-06 RN-01 · sin camión del tipo, la ruta queda sin camión asignado` | Unitaria | HU-06 CA1 |
+| `HU-06 RN-01 · un camión averiado no se asigna` | Unitaria | HU-06 CA1 |
+| `HU-06 · GET no existe: 404 con su motivo` | HTTP | HU-06 (método no permitido) |
 
 ## 5. Evidencias de CI
 - 
@@ -311,3 +363,5 @@ Versión entregada: https://github.com/Ingenieria-de-Software-Merida/equipo-05-R
 | `padron` | 3 DNI empadronados: 12345678Z, 11111111H y 22222222J. Con un DNI que no esté aquí sale el 403 (RN-10) | HU-16 |
 | `depositos` | 3 depósitos de este año: 12345678Z lleva 300 kg de escombros (sirve para la petición aceptada, CA1), 11111111H lleva 450 kg de escombros (petición rechazada, CA2) y 4 electrodomésticos (CA3). 22222222J no tiene ninguno | HU-16 |
 | `incidents` | 3 avisos recibidos el 17/12/2026: el 1, grave («desbordado») sin resolver y con el plazo ya vencido; el 2, grave («roto») ya resuelto; el 3, no grave («sucio»). Con `npm start`, la primera petición `POST /incidents/deadline-check` responde `{ "alerted": 1 }` (solo el aviso 1) y las siguientes `{ "alerted": 0 }`. | HU-14 |
+| `containers` | 3 contenedores: el 1 de envases al 80 % (petición aceptada, CA1), el 2 de papel al 79 % (no entra, CA2) y el 3 de resto sin sensor, con recogida todos los días (CA3) | HU-06 |
+| `trucks` | 3 camiones, uno de envases, uno de papel y uno de resto, ninguno averiado | HU-06 |

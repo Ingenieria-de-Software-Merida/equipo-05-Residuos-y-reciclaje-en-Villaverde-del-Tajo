@@ -10,6 +10,9 @@ const { createRoomBookingRoutes } = require('./http/roomBookingRoutes');
 const { PoliticaCupoAnual } = require('./services/PoliticaCupoAnual');
 const { ServicioPuntoLimpio } = require('./services/ServicioPuntoLimpio');
 const { crearRutasDepositos } = require('./http/rutasDepositos');
+// HU-06
+const { RouteProposalService } = require('./services/RouteProposalService');
+const { createRouteProposalRoutes } = require('./http/routeProposalRoutes');
 
 /**
  * Crea la aplicación Express sin ponerla en marcha.
@@ -52,7 +55,15 @@ function createApp(dependencies = {}) {
     });
     app.use('/depositos', crearRutasDepositos(servicioPuntoLimpio));
   }
-
+  // HU-06 · Ruta de mañana (CU-06).
+  if (dependencies.containers) {
+    const routeProposalService = new RouteProposalService({
+      containers: dependencies.containers,
+      trucks: dependencies.trucks,
+      clock: dependencies.clock,
+    });
+    app.use('/routes/tomorrow-proposal', createRouteProposalRoutes(routeProposalService));
+  }
   app.use((req, res) => {
     res.status(404).json({ reason: `No existe ${req.method} ${req.path}` });
   });

@@ -11,6 +11,9 @@ const { InMemoryNoticeService } = require('./services/InMemoryNoticeService');
 // HU-16
 const { RepositorioDepositos } = require('./repositories/RepositorioDepositos');
 const { PadronEnMemoria } = require('./services/PadronEnMemoria');
+// HU-06
+const { Container } = require('./domain/Container');
+const { Truck } = require('./domain/Truck');
 
 const PORT = process.env.PORT || 3000;
 
@@ -30,6 +33,9 @@ const app = createApp({
   // HU-16
   depositos: new RepositorioDepositos(data.depositos),
   padron: new PadronEnMemoria(data.padron),
+    // HU-06
+  containers: new InMemoryRepository(data.containers.map((c) => new Container(c))),
+  trucks: new InMemoryRepository(data.trucks.map((t) => new Truck(t))),
   clock: systemClock,
 });
 
