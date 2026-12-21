@@ -58,8 +58,8 @@ function createApp(dependencies = {}) {
   // HU-06 · Ruta de mañana (CU-06).
   if (dependencies.containers) {
     const routeProposalService = new RouteProposalService({
-      containers: dependencies.containers,
-      trucks: dependencies.trucks,
+      containerRepository: dependencies.containers,
+      truckRepository: dependencies.trucks,
       clock: dependencies.clock,
     });
     app.use('/routes/tomorrow-proposal', createRouteProposalRoutes(routeProposalService));
