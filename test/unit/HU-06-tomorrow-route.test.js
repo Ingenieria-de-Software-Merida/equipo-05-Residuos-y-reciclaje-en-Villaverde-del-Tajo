@@ -1,7 +1,7 @@
 const { Container } = require('../../src/domain/Container');
 const { Truck } = require('../../src/domain/Truck');
 const { RouteProposalService } = require('../../src/services/RouteProposalService');
-const InMemoryRepository = require('../../src/repositories/InMemoryRepository');
+const { InMemoryRepository } = require('../../src/repositories/InMemoryRepository');
 const { fixedClock } = require('../../src/clock');
 
 // «Hoy» es lunes 21/12/2026, así que «mañana» es martes 22/12/2026 (weekday 2).
