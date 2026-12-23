@@ -4,17 +4,6 @@ Backend del sistema de gestión de residuos y reciclaje del Ayuntamiento de Vill
 
 Equipo o estudiante: Equipo 5: Ángel Luis Rodríguez Conejo, Manuel Pedro García y David Romero Rodríguez · Ingeniería del Software · Centro Universitario de Mérida · Curso 2026–2027
 
-
-1. **Quitar el tutorial**, con una pull request:
-
-   ```text
-   git rm src/domain/Interval.js src/domain/RoomBooking.js src/services/GeneralBookingPolicy.js src/services/RoomBookingService.js src/services/InMemoryNoticeService.js src/repositories/RoomBookingRepository.js src/http/roomBookingRoutes.js test/unit/HU-12-book-room.test.js test/http/HU-12-book-room.test.js
-   ```
-
-   Quitad también las líneas marcadas «Tutorial HU-12» en `src/app.js` y `src/server.js`, con su comentario, y las colecciones `rooms` y `bookings` de `data/preloaded.json`. Si vuestro dominio usa una de estas clases, como `Interval`, se queda, con sus pruebas en el fichero de vuestra historia. `git grep -n "HU-12" -- src test data` no tiene que encontrar nada, y `npm test`, terminar en verde.
-2. **Cerrar el README y el tablero**, con la última pull request: el README sin este recuadro ni los apartados A a D y sin ningún texto entre `< >`, todas las tarjetas del MVP en Hecho y la captura `docs/tablero/04-v1.0.0.png`.
-3. **Etiquetar y entregar.** Con `main` actualizada y en verde, `git tag v1.0.0` y `git push origin v1.0.0`. La URL del repositorio, en el Campus Virtual. Si antes del plazo hay que cambiar algo, el cambio entra por pull request y la etiqueta se vuelve a poner: `git tag -d v1.0.0`, `git push origin --delete v1.0.0` y otra vez las dos órdenes anteriores.
-
 ## 1. Qué hace
 
 ### HU-16 · Registrar depósitos comprobando el cupo
@@ -213,21 +202,16 @@ Estructura del código:
 | `HU-06 · GET no existe: 404 con su motivo` | HTTP | HU-06 (método no permitido) |
 
 ## 5. Evidencias de CI
-- 
-Ejecución correcta: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/actions/runs/50642593453 (main después de fusionar la HU-16)
-- 
-Ejecución roja que impidió fusionar: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/actions/runs/50470566004 · https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/pull/34 (el primer commit de la HU-16 solo traía las pruebas)
-- 
-Corrección en verde: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/actions/runs/50470645068 (el commit con el código)
-- 
-Versión entregada: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/tree/v1.0.0
 
+- Ejecución correcta: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/actions/runs/50642593453 (main después de fusionar la HU-16)
+- Ejecución roja que impidió fusionar: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/actions/runs/50470566004 · https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/pull/34 (el primer commit de la HU-16 solo traía las pruebas)
+- Corrección en verde: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/actions/runs/50470645068 (el commit con el código)
+- Versión entregada: https://github.com/Ingenieria-de-Software-Merida/equipo-05-Residuos-y-reciclaje-en-Villaverde-del-Tajo/tree/v1.0.0
 
 ## 6. Datos precargados
 
 | Colección | Qué contiene | Historia que lo usa |
 |---|---|---|
-| `<colección>` | <por ejemplo, 3 salas y 2 reservas activas del grupo G1> | HU-xx |
 | `padron` | 3 DNI empadronados: 12345678Z, 11111111H y 22222222J. Con un DNI que no esté aquí sale el 403 (RN-10) | HU-16 |
 | `depositos` | 3 depósitos de este año: 12345678Z lleva 300 kg de escombros (sirve para la petición aceptada, CA1), 11111111H lleva 450 kg de escombros (petición rechazada, CA2) y 4 electrodomésticos (CA3). 22222222J no tiene ninguno | HU-16 |
 | `incidents` | 3 avisos recibidos el 17/12/2026: el 1, grave («desbordado») sin resolver y con el plazo ya vencido; el 2, grave («roto») ya resuelto; el 3, no grave («sucio»). Con `npm start`, la primera petición `POST /incidents/deadline-check` responde `{ "alerted": 1 }` (solo el aviso 1) y las siguientes `{ "alerted": 0 }`. | HU-14 |
