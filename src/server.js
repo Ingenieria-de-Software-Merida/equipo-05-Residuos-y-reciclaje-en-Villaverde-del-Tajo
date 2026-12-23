@@ -5,9 +5,6 @@ const { InMemoryRepository } = require('./repositories/InMemoryRepository');
 const { IncidentRepository } = require('./repositories/IncidentRepository');
 const { InMemoryNotificationService } = require('./services/InMemoryNotificationService');
 const { IncidentDeadlineService } = require('./services/IncidentDeadlineService');
-// Tutorial HU-12: estas dos líneas se borran antes de la v1.0.0.
-const { RoomBookingRepository } = require('./repositories/RoomBookingRepository');
-const { InMemoryNoticeService } = require('./services/InMemoryNoticeService');
 // HU-16
 const { RepositorioDepositos } = require('./repositories/RepositorioDepositos');
 const { PadronEnMemoria } = require('./services/PadronEnMemoria');
@@ -24,10 +21,6 @@ const incidents = new IncidentRepository(data.incidents);
 const notifications = new InMemoryNotificationService();
 
 const app = createApp({
-  // Tutorial HU-12: rooms, bookings y notices se borran antes de la v1.0.0.
-  rooms: new InMemoryRepository(data.rooms),
-  bookings: new RoomBookingRepository(data.bookings),
-  notices: new InMemoryNoticeService(),
   incidents,
   notifications,
   // HU-16
