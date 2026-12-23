@@ -1,23 +1,16 @@
-const express = require('express');
 const request = require('supertest');
+const { createApp } = require('../../src/app');
+const { fixedClock } = require('../../src/clock');
 const { Container } = require('../../src/domain/Container');
 const { Truck } = require('../../src/domain/Truck');
-const { RouteProposalService } = require('../../src/services/RouteProposalService');
-const { routeProposalRoutes } = require('../../src/http/routeProposalRoutes');
-const InMemoryRepository = require('../../src/repositories/InMemoryRepository');
-const { fixedClock } = require('../../src/clock');
+const { InMemoryRepository } = require('../../src/repositories/InMemoryRepository');
 
-// NOTA: en el repo, sustituir este buildApp por el de la plantilla (createApp(dependencies)).
 function buildApp(containers) {
-  const containerRepository = new InMemoryRepository();
-  const truckRepository = new InMemoryRepository();
-  containers.forEach((c) => containerRepository.save(new Container(c)));
-  [{ id: 1, type: 'envases' }, { id: 3, type: 'resto' }].forEach((t) => truckRepository.save(new Truck(t)));
-  const routeProposalService = new RouteProposalService({ containerRepository, truckRepository, clock: fixedClock('2026-12-21T10:00:00Z') });
-  const app = express();
-  app.use(routeProposalRoutes({ routeProposalService }));
-  app.use((req, res) => res.status(404).json({ reason: `No existe ${req.method} ${req.path}` }));
-  return app;
+  return createApp({
+    containers: new InMemoryRepository(containers.map((c) => new Container(c))),
+    trucks: new InMemoryRepository([new Truck({ id: 1, type: 'envases' }), new Truck({ id: 3, type: 'resto' })]),
+    clock: fixedClock('2026-12-21T10:00:00Z'),
+  });
 }
 
 describe('HU-06 · POST /routes/tomorrow-proposal', () => {
