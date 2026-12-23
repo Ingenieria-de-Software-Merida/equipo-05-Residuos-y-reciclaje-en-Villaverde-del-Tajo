@@ -1,10 +1,7 @@
 const request = require('supertest');
 const { createApp } = require('../../src/app');
-const { InMemoryRepository } = require('../../src/repositories/InMemoryRepository');
-const { RoomBookingRepository } = require('../../src/repositories/RoomBookingRepository');
 const { RepositorioDepositos } = require('../../src/repositories/RepositorioDepositos');
 const { PadronEnMemoria } = require('../../src/services/PadronEnMemoria');
-const { InMemoryNoticeService } = require('../../src/services/InMemoryNoticeService');
 const { fixedClock } = require('../../src/clock');
 
 // Pruebas HTTP HU-16 (POST /depositos)
@@ -13,9 +10,6 @@ const EMPADRONADO = '12345678Z';
 
 function crearApp(depositosIniciales = []) {
   return createApp({
-    rooms: new InMemoryRepository(),
-    bookings: new RoomBookingRepository(),
-    notices: new InMemoryNoticeService(),
     depositos: new RepositorioDepositos(depositosIniciales),
     padron: new PadronEnMemoria([EMPADRONADO]),
     clock: fixedClock('2026-12-07T10:00:00Z'),
